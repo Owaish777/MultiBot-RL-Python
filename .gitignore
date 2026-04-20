@@ -11,3 +11,6 @@ env/
 # Large model weights
 *.pth
 *.onnx
+
+# Files for debugging
+Debug/
