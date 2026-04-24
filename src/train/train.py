@@ -44,41 +44,44 @@ def build_policy_kwargs(ppo_config):
 
     return policy_kwargs
 
+def train(config_path , config_name):
+    # Env
+    env = DummyVecEnv([make_env()])
+
+    # Load config
+    data = load_config(config_path)
+    config = dict(data[config_name])
+
+    # Extract required fields
+    total_timesteps = config.pop("total_timesteps")
+
+    # Optional fields
+    config.pop("notes", None)
+
+    # Build policy kwargs (IMPORTANT FIX)
+    policy_kwargs = build_policy_kwargs(config)
+
+    # Create model
+    model = PPO(
+        "MlpPolicy",
+        env,
+        tensorboard_log="./logs/exp1/",
+        policy_kwargs=policy_kwargs,
+        verbose=1,
+        **config
+    )
+
+    # Train
+    model.learn(total_timesteps=total_timesteps, tb_log_name="run_1")
+
+    # Save
+    save_model(model, config_path, config_name)
+
+    print("Training complete!")
 
 if __name__ == "__main__":
 
     config_path = "Models/Model/config.yaml"
     config_name = "ppo"
 
-    # Env
-    env = DummyVecEnv([make_env()])
-
-    # Load config
-    config = load_config(config_path)
-    ppo_config = dict(config[config_name])
-
-    # Extract required fields
-    total_timesteps = ppo_config.pop("total_timesteps")
-
-    # Optional fields
-    ppo_config.pop("notes", None)
-
-    # Build policy kwargs (IMPORTANT FIX)
-    policy_kwargs = build_policy_kwargs(ppo_config)
-
-    # Create model
-    model = PPO(
-        "MlpPolicy",
-        env,
-        policy_kwargs=policy_kwargs,
-        verbose=1,
-        **ppo_config
-    )
-
-    # Train
-    model.learn(total_timesteps=total_timesteps)
-
-    # Save
-    save_model(model, config_path, config_name)
-
-    print("Training complete!")
+    train(config_path , config_name)

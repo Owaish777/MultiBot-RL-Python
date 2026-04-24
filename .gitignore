@@ -15,3 +15,6 @@ Models/
 
 # Files for debugging
 Debug/
+
+# Logs 
+logs/
