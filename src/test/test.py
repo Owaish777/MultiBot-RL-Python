@@ -3,7 +3,8 @@ from src.environment.environment import WarehouseEnv
 
 env = WarehouseEnv("human")
 
-model = PPO.load("ppo_warehouse")
+path = "Models/Model/ppo-model"
+model = PPO.load(path)
 
 obs, _ = env.reset()
 

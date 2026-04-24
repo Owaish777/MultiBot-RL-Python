@@ -11,10 +11,10 @@ env/
 # Large model weights
 *.pth
 *.onnx
-Models/
 
 # Files for debugging
 Debug/
+Local Test/
 
 # Logs 
 logs/
