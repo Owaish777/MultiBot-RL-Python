@@ -5,9 +5,26 @@ import torch.nn as nn
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv
+from stable_baselines3.common.callbacks import BaseCallback
 
 from src.environment.environment import WarehouseEnv
 from src.train.config_loader import load_config
+
+
+class CustomMetricsCallback(BaseCallback):
+    def _on_step(self) -> bool:
+        infos = self.locals.get("infos", [])
+
+        for info in infos:
+            if "episode" in info: 
+
+                if "collisions" in info:
+                    self.logger.record("custom/collisions", info["collisions"])
+
+                if "success" in info:
+                    self.logger.record("custom/success_rate", info["success"])
+
+        return True
 
 
 def make_env():
@@ -71,8 +88,9 @@ def train(config_path , config_name):
         **config
     )
 
+    callback = CustomMetricsCallback()
     # Train
-    model.learn(total_timesteps=total_timesteps, tb_log_name="run_1")
+    model.learn(total_timesteps=total_timesteps, callback=callback, tb_log_name="run_1")
 
     # Save
     save_model(model, config_path, config_name)

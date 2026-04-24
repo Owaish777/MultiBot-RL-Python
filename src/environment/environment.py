@@ -93,6 +93,8 @@ class WarehouseEnv(gym.Env):
         reward = 0.0
         terminated = False
         truncated = False
+        reached_goal = False
+        is_collided = False
 
         # Normalize scalar action input from arrays or NumPy scalars
         if isinstance(action, np.ndarray):
@@ -121,6 +123,7 @@ class WarehouseEnv(gym.Env):
         # Goal reached
         if new_distance < self.agent_size/2 + self.goal_size/2:
             reward += self.goal_reward
+            reached_goal = True
             terminated = True
         
         # Check wall collision
@@ -131,6 +134,7 @@ class WarehouseEnv(gym.Env):
             self.agent_pos[1] + self.agent_size > self.max_pos
         ):
             reward += self.wall_penalty
+            is_collided = True
             terminated = True
 
         # Step limit
@@ -138,7 +142,8 @@ class WarehouseEnv(gym.Env):
             truncated = True
 
         info = {
-            "distance": new_distance
+            "collisions": int(is_collided),
+            "success": int(reached_goal),
         }
 
         return self._get_obs(), reward, terminated, truncated, info
