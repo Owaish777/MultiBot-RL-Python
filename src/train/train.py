@@ -14,9 +14,9 @@ def make_env():
     return _init
 
 
-def train(config_path , config_name):
+def train(config_path , config_name, instance_count):
     # Env
-    env = DummyVecEnv([make_env()])
+    env = DummyVecEnv([make_env() for _ in range(instance_count)])
 
     # Load config
     data = load_config(config_path)
@@ -55,4 +55,4 @@ if __name__ == "__main__":
     config_path = "Models/Model/config.yaml"
     config_name = "ppo"
 
-    train(config_path , config_name)
+    train(config_path , config_name, 4)
