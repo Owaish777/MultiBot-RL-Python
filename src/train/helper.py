@@ -51,3 +51,36 @@ def build_policy_kwargs(ppo_config):
             policy_kwargs["activation_fn"] = nn.ELU
 
     return policy_kwargs
+
+
+def build_schedule(cfg):
+    # Case 1: constant value
+    if isinstance(cfg, (int, float)):
+        return float(cfg)
+
+    sched_type = cfg.get("type", "constant")
+
+    if sched_type == "constant":
+        return float(cfg["value"])
+
+    elif sched_type == "linear":
+        initial = float(cfg["initial"])
+        min_val = float(cfg.get("min", 0.0))
+
+        def schedule(progress_remaining):
+            return min_val + (initial - min_val) * progress_remaining
+
+        return schedule
+
+    elif sched_type == "exp":
+        import math
+        initial = float(cfg["initial"])
+        decay = float(cfg.get("decay", 3.0))
+
+        def schedule(progress_remaining):
+            return initial * math.exp(-decay * (1 - progress_remaining))
+
+        return schedule
+
+    else:
+        raise ValueError(f"Unknown schedule type: {sched_type}")

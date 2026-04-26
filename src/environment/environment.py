@@ -60,10 +60,11 @@ class WarehouseEnv(gym.Env):
 
         # Spawn agent & goal (avoid overlap)
         while True:
-            self.agent_pos = np.array([
-                random.uniform(self.min_pos + self.agent_size, self.max_pos - self.agent_size),
-                random.uniform(self.min_pos + self.agent_size, self.max_pos - self.agent_size)
-            ])
+            if self.agent_pos is None:
+                self.agent_pos = np.array([
+                    random.uniform(self.min_pos + self.agent_size, self.max_pos - self.agent_size),
+                    random.uniform(self.min_pos + self.agent_size, self.max_pos - self.agent_size)
+                ])
 
             self.goal_pos = np.array([
                 random.uniform(self.min_pos + self.goal_size, self.max_pos - self.goal_size),

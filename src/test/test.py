@@ -1,3 +1,4 @@
+import time
 from stable_baselines3 import PPO
 from src.environment.environment import WarehouseEnv
 
@@ -17,3 +18,4 @@ while True:
 
     if terminated or truncated:
         obs, _ = env.reset()
+        time.sleep(0.5)
