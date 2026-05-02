@@ -160,8 +160,10 @@ class WarehouseEnv(gym.Env):
             truncated = True
 
         info = {
-            "collisions": int(is_collided),
-            "success": int(reached_goal),
+            "Goal reached count": reached_goal,
+            "Wall collision": is_collided,
+            "terminated": int(terminated),
+            "truncated": int(truncated),
         }
 
         return self._get_obs(), reward, terminated, truncated, info

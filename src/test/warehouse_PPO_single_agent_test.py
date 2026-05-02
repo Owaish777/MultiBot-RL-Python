@@ -5,7 +5,7 @@ from src.environment.warehouse_PPO_single_agent import WarehouseEnv
 env = WarehouseEnv("human")
 
 path = "Models/Warehouse PPO single agent/ppo-model"
-model = PPO.load(path)
+model = PPO.load(path, device="cpu")
 
 obs, _ = env.reset()
 

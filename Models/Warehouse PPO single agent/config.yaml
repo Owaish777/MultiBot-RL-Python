@@ -2,7 +2,7 @@ ppo:
   notes: "nothing"
 
   # ===== Core Training =====
-  total_timesteps: 1000000
+  total_timesteps: 2000000
   learning_rate:
     type: linear
     initial: 0.03
@@ -33,4 +33,3 @@ ppo:
 
   # ===== Logging / Debug =====
   seed: 42
-  device: "auto"
