@@ -10,13 +10,19 @@ class CustomMetricsCallback(BaseCallback):
         infos = self.locals.get("infos", [])
 
         for info in infos:
-            if "episode" in info: 
+            if "episode" in info:  # only log at episode end
+                
+                for key, value in info.items():
+                    # skip non-metric keys if needed
+                    if key == "episode":
+                        continue
 
-                if "collisions" in info:
-                    self.logger.record("custom/collisions", info["collisions"])
-
-                if "success" in info:
-                    self.logger.record("custom/success_rate", info["success"])
+                    # log everything else dynamically
+                    try:
+                        self.logger.record(f"custom/{key}", float(value))
+                    except (TypeError, ValueError):
+                        # skip non-numeric values (like dicts, lists, etc.)
+                        pass
 
         return True
 
