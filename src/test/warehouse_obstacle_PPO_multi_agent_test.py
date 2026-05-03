@@ -5,7 +5,7 @@ from src.environment.warehouse_obstacle_PPO_multi_agent import MultiAgentWarehou
 num_agents = 2
 env = MultiAgentWarehouseEnv(num_agents = num_agents ,render_mode = "human", testing=True)
 
-path = "Local Test/ppo-model"
+path = "Models/Warehouse obstacle PPO multi agent/ppo-model"
 model = PPO.load(path, device="cpu")
 
 obs, _ = env.reset()

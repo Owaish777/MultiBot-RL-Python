@@ -57,7 +57,7 @@ def train(config_path , config_name, instance_count):
 
 if __name__ == "__main__":
 
-    config_path = "Local Test/config.yaml"
+    config_path = "Models/Warehouse obstacle PPO multi agent/config.yaml"
     config_name = "ppo"
 
     train(config_path, config_name, 8)

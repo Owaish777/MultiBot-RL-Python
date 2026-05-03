@@ -18,13 +18,13 @@ class MultiAgentWarehouseEnv(gym.Env):
 
         # Parameters
         self.speed = 0.1
-        self.distance_reward_weight = 120.0
+        self.distance_reward_weight = 200.0
         self.step_penalty = -0.08
         self.stop_penalty = -0.001
-        self.goal_reward = 30.0
+        self.goal_reward = 50.0
         self.wall_penalty = -100.0
-        self.turn_penalty = -10.0
-        self.agent_agent_collision_penatly = -20.0
+        self.turn_penalty = -15.0
+        self.agent_agent_collision_penatly = -50.0
         self.max_steps = 500
  
         # Internal state
@@ -137,6 +137,41 @@ class MultiAgentWarehouseEnv(gym.Env):
                 if valid:
                     self.goal_pos[i] = pos
                     break
+
+
+        # Compute distance matrix (num_agents x num_agents)
+        dist_matrix = np.linalg.norm(
+            self.agent_pos[:, None, :] - self.goal_pos[None, :, :],
+            axis=2
+        )
+
+        assigned_agents = set()
+        assigned_goals = set()
+
+        new_goal_pos = np.zeros_like(self.goal_pos)
+
+        for _ in range(self.num_agents):
+            min_dist = float("inf")
+            best_a, best_g = -1, -1
+
+            for a in range(self.num_agents):
+                if a in assigned_agents:
+                    continue
+                for g in range(self.num_agents):
+                    if g in assigned_goals:
+                        continue
+                    if dist_matrix[a, g] < min_dist:
+                        min_dist = dist_matrix[a, g]
+                        best_a, best_g = a, g
+
+            assigned_agents.add(best_a)
+            assigned_goals.add(best_g)
+
+            # Assign goal to agent index
+            new_goal_pos[best_a] = self.goal_pos[best_g]
+
+        # Reorder goals so agent i → goal i
+        self.goal_pos = new_goal_pos
 
         return self._get_obs(), {}
 
@@ -273,7 +308,7 @@ class MultiAgentWarehouseEnv(gym.Env):
                 goal_reached_count += 1
                 self.active_agents[i] = False
 
-            rewards[i] = reward
+            rewards[i] += reward
 
         if not np.any(self.active_agents):
             terminated = True
@@ -359,8 +394,8 @@ class MultiAgentWarehouseEnv(gym.Env):
 
     def handle_agent_agent_collision(self, rewards):
         collision_count = 0
-
         collided = set()
+
         for i in range(self.num_agents):
             if not self.active_agents[i]:
                 continue
@@ -371,19 +406,28 @@ class MultiAgentWarehouseEnv(gym.Env):
 
                 dist = np.linalg.norm(self.agent_pos[i] - self.agent_pos[j])
 
-                if dist < self.agent_size:
-                    rewards[i] += self.agent_agent_collision_penatly
-                    rewards[j] += self.agent_agent_collision_penatly
-                    collision_count += 1
+                # Smooth proximity penalty
+                # Only apply within a meaningful influence radius
+                influence_radius = self.agent_size * 2
+                if dist < influence_radius:
+                    # Exponential decay: penalty is high when close, near-zero when far
+                    proximity_penalty = self.agent_agent_collision_penatly * np.exp(
+                        -dist / (self.agent_size * 1)  # controls decay steepness
+                    )
+                    rewards[i] += proximity_penalty
+                    rewards[j] += proximity_penalty
 
+                # Hard collision: deactivate agents
+                if dist < self.agent_size:
+                    collision_count += 1
                     collided.add(i)
                     collided.add(j)
-        
-        # Deactivate the collided agents
+
         for idx in collided:
             self.active_agents[idx] = False
 
         return collision_count
+
 
     def add_turn_penalty(self, i, action):
         reward = 0

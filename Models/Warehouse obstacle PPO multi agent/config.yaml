@@ -1,0 +1,36 @@
+ppo:
+  notes: "nothing"
+
+  # ===== Core Training =====
+  total_timesteps: 4000000
+
+  learning_rate:
+    type: linear
+    initial: 0.03
+    min: 0.003
+
+  n_steps: 8192
+  batch_size: 2048
+  n_epochs: 5
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+
+  # ===== Loss Weights =====
+  ent_coef: 0.005
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+  # ===== Exploration / Stability =====
+  clip_range_vf: null
+  normalize_advantage: true
+  target_kl: null
+
+  # ===== Policy Network =====
+  net_arch:
+    pi: [64, 64]
+    vf: [64, 64]
+  activation_fn: "tanh"
+
+  # ===== Logging / Debug =====
+  seed: 42
