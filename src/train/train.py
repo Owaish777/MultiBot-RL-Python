@@ -35,6 +35,7 @@ def train(config_path , config_name, instance_count):
     model = PPO(
         "MlpPolicy",
         env,
+        device="cpu",
         tensorboard_log="./logs/exp1/",
         policy_kwargs=policy_kwargs,
         verbose=1,

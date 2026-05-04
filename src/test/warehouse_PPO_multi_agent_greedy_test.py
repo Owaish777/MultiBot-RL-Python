@@ -7,7 +7,7 @@ num_agents = 3
 env = MultiAgentWarehouseEnv(num_agents, 'human')
 
 path = "Models/Warehouse PPO single agent/ppo-model"
-model = PPO.load(path)
+model = PPO.load(path, device="cpu")
 
 obs, _ = env.reset()
 

@@ -5,7 +5,7 @@ from src.environment.environment import WarehouseEnv
 env = WarehouseEnv("human")
 
 path = "Models/Model/ppo-model"
-model = PPO.load(path)
+model = PPO.load(path, device="cpu")
 
 obs, _ = env.reset()
 
